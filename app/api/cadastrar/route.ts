@@ -8,10 +8,10 @@ export async function POST(request: NextRequest) {
     const { name, phone } = await request.json();
     const cleanPhone = String(phone).replace(/\D/g, '');
     const data = { name, phone: cleanPhone };
-    console.log('Dados recebidos:', data);
+    // console.log('Dados recebidos:', data);
 
     const result = await db.collection('clients').insertOne(data);
-    console.log('Cliente cadastrado com sucesso:', result);
+    // console.log('Cliente cadastrado com sucesso:', result);
 
     return NextResponse.json({ message: 'Cliente cadastrado com sucesso!' });
   } catch (error) {
