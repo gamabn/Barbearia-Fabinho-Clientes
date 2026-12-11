@@ -40,8 +40,11 @@ function getPromptServerSnapshot() {
 
 function subscribeStandalone(callback: () => void) {
   if (typeof window === 'undefined') return () => {};
+
   const mediaQuery = window.matchMedia('(display-mode: standalone)');
+
   mediaQuery.addEventListener('change', callback);
+
   return () => mediaQuery.removeEventListener('change', callback);
 }
 

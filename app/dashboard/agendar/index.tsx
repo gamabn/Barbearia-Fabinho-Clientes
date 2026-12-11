@@ -69,9 +69,9 @@ export function Agendar({ agendar, onMudarAba }: AgendarProps) {
 
   // const { bloqueio } = resultado;
 
-  useEffect(() => {
-    console.log('Bloqueio atualizado:', bloqueio);
-  }, [bloqueio]);
+  // useEffect(() => {
+  //   console.log('Bloqueio atualizado:', bloqueio);
+  //  }, [bloqueio]);
 
   useEffect(() => {
     if (active) {
@@ -89,13 +89,39 @@ export function Agendar({ agendar, onMudarAba }: AgendarProps) {
 
   const formattedDate = selectedDate ? format(selectedDate, 'yyyy-MM-dd') : null;
 
-  // HORÁRIOS OCUPADOS DA DATA
-  const { data: occupiedTimes = [] } = useQuery<string[]>({
+  //===== HORÁRIOS OCUPADOS DA DATA====================================
+  const {
+    data: occupiedTimes = [],
+    isLoading,
+    isError,
+    error,
+  } = useQuery<string[]>({
+    queryKey: ['appointments', formattedDate],
+
+    queryFn: async () => {
+      console.log('BUSCANDO AGENDAMENTOS:', formattedDate);
+
+      const response = await getAgendamentos(formattedDate!);
+
+      console.log('RESPOSTA DOS AGENDAMENTOS:', response);
+
+      return response;
+    },
+
+    enabled: !!formattedDate,
+    staleTime: 0,
+    refetchOnMount: 'always',
+  });
+
+  /*const { data: occupiedTimes = [] } = useQuery<string[]>({
     queryKey: ['appointments', formattedDate],
     queryFn: () => getAgendamentos(formattedDate!),
     enabled: !!formattedDate,
-  });
-
+  });*/
+  //================================================================
+  console.log('Horários ocupados:', occupiedTimes);
+  console.log('Data consultada:', formattedDate);
+  console.log('Horários disponíveis:', timeSlots);
   useEffect(() => {
     if (selectedDate) {
       servicesRef.current?.scrollIntoView({
@@ -114,7 +140,7 @@ export function Agendar({ agendar, onMudarAba }: AgendarProps) {
     }
   }, [selectedTime]);
 
-  console.log('Horários ocupados:', occupiedTimes);
+  // console.log('Horários ocupados:', occupiedTimes);
 
   function handleServiceDate(dataService: serviceProps) {
     setSelectId(String(dataService._id));
@@ -161,7 +187,17 @@ export function Agendar({ agendar, onMudarAba }: AgendarProps) {
 
     return false;
   }
+  // const isOccupied = occupiedTimes.includes(time);
 
+  // console.log('VALIDANDO HORÁRIO:', {
+  //   horario: time,
+  //  ocupado: isOccupied,
+  //  horariosOcupados: occupiedTimes,
+  // });
+
+  // if (isOccupied) return true;
+  //}
+  //================================================================================================
   if (servicesLoading) {
     return (
       <div className="flex items-center justify-center p-4">
@@ -446,7 +482,7 @@ export function Agendar({ agendar, onMudarAba }: AgendarProps) {
                           aria-hidden="true"
                         />
                       </span>
-                      <span>Entrar</span>
+                      <span>Agendar</span>
                     </span>
                   </button>
                 </div>
